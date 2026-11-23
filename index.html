@@ -165,6 +165,8 @@ main{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:0;ove
 .rdelb{display:block;width:100%;margin-top:12px;padding:12px;border-radius:999px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 #rot{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);place-items:center;text-align:center;padding:30px}#rot svg{width:54px;height:54px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}#rot p{margin:0;font-weight:700}
 @media (orientation:landscape) and (max-height:520px){#rot{display:grid}}
+.card>.br:last-child{margin-bottom:0}.card>p.mute:first-child{margin-top:0}
+.card.ob{padding:22px 18px 26px}
 </style>
 </head>
 <body>
@@ -238,7 +240,7 @@ return `<header class="hd"><h1>${Y}</h1></header>${ys.length>1?`<div class="chip
 function vMese(){const s=st(Y,M),mm=MESI[M].slice(0,3).toLowerCase();
 return `<button class="back" data-a="back">‹ ${Y}</button><header class="hd"><div><h1>${MESI[M]}</h1><div class="mute" style="font-size:15px;margin-top:6px">Entrate <b style="color:var(--ink)">${eur(s.ent)}</b></div><div class="mute" style="font-size:15px;margin-top:2px">Uscite <b style="color:var(--ink)">${eur(s.nec+s.sva)}</b></div></div></header>
 
-<div class="card">${bars(s)}</div>
+<div class="card ob">${bars(s)}</div>
 <div class="card"><h2>Per categoria</h2>${NOTE.map(c=>`<div class="kv"><span>${c}</span><b>${eur(s.by[c])}</b></div>`).join('')}</div>
 <div class="card"><h2>Movimenti</h2><div class="mvl ${items(s).length>5?'sc':''}">${list(items(s))}</div></div>
 <div class="card"><h2>Spesa + Ristorante a settimana</h2>${s.ws.map((w,i)=>`<div class="kv"><span>${wl(w)} ${mm}</span><b>${eur(s.w[i])}</b></div>`).join('')}</div>
