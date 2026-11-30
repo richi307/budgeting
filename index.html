@@ -264,7 +264,7 @@ return `<header class="hd"><div><div class="mute">Investimenti</div><h1 class="b
 <p class="mute" style="margin:-8px 4px 14px">Capitale ${eur(r.cap)} · <b class="${g<0?'bad':'pos'}">${g>0?'+':''}${eur(g)} (${pc}%)</b></p>
 ${need}
 <div class="card"><h2>Andamento</h2><div class="cw" id="cw"></div></div>
-<div class="seg"><button class="${v?'on':''}" data-a="fm" data-v="val">Aggiorna valore</button><button class="${v?'':'on'}" data-a="fm" data-v="buy">Nuovo acquisto</button></div>
+<div class="seg sl"><i class="pl" style="transform:translateX(${v?0:100}%)"></i><button class="${v?'on':''}" data-a="fm" data-v="val">Aggiorna valore</button><button class="${v?'':'on'}" data-a="fm" data-v="buy">Nuovo acquisto</button></div>
 ${v?`<div class="card"><div class="row2"><input id="vv" inputmode="decimal" placeholder="€ valore totale" value="${esc(G.v)}" aria-label="Valore"><input id="vd" type="date" max="${today()}" value="${G.vd}" aria-label="Data" style="width:150px"></div><div style="height:28px"></div><button class="go" data-a="val">Salva aggiornamento</button></div>`
 :`<div class="card"><div class="row2"><input id="ba" inputmode="decimal" placeholder="€ importo" value="${esc(G.a)}" aria-label="Importo"><input id="bdt" type="date" max="${today()}" value="${G.d}" aria-label="Data" style="width:150px"></div>
 <label class="mute" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input id="bn" type="checkbox" style="width:auto" ${G.nl?'checked':''}>Già investito prima: non scalare dalla liquidità</label><button class="go" data-a="buy">Aggiungi acquisto</button></div>`}
@@ -278,7 +278,8 @@ ${CP?`<p class="mute">Copia non riuscita: seleziona e copia a mano.</p><textarea
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 function toast(m){const e=document.createElement('div');e.id='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>{e.style.transition='opacity .3s,transform .3s';e.style.opacity=0;e.style.transform='translateX(-50%) translateY(10px)'},1500);setTimeout(()=>e.remove(),1850)}
-function slide(old,r1,r2){const pl=$('.seg.sl .pl');if(pl){pl.style.transition='none';pl.style.transform=`translateX(${old=='spesa'?0:100}%)`;void pl.offsetWidth;pl.style.transition='';pl.style.transform=`translateX(${F.t=='spesa'?0:100}%)`}
+function pillTo(a,b){const pl=$('.seg.sl .pl');if(!pl)return;pl.style.transition='none';pl.style.transform=`translateX(${a}%)`;void pl.offsetWidth;pl.style.transition='';pl.style.transform=`translateX(${b}%)`}
+function slide(old,r1,r2){pillTo(old=='spesa'?0:100,F.t=='spesa'?0:100);
 const f=(s,y)=>{const e=$(s);if(e&&e.animate){const d=y-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'})}};f('.row2',r1);f('.kp',r2);}
 function ad(){const b=$('#ad');if(!b)return;b.textContent=F.a||'0';b.className=F.a?'':'ph';const n=num(F.a);$('#pv').textContent=F.a.includes('+')&&!isNaN(n)?'= '+eur(n):''}
 function key(k){let a=F.a;if(k=='del')a=a.slice(0,-1);else if(k==','){if(/\d$/.test(a)&&!a.split('+').pop().includes(','))a+=','}else if(k=='+'){if(/\d$/.test(a))a+='+'}else if(a.length<14)a+=k;F.a=a;ad()}
@@ -351,7 +352,8 @@ else if(a=='back')M=null;
 else if(a=='yr'){Y=+d.y;M=null}
 else if(a=='py')PY=+d.y;
 else if(a=='note'){const nt=note(Y,M);copy(nt).then(ok=>{if(ok)toast('Nota copiata');else{CP=nt;render()}});return}
-else if(a=='fm')G.f=d.v;
+else if(a=='fm'){if(G.f==d.v)return;const old=G.f,q='.seg.sl + .card + .card',s0=document.querySelector(q),y0=s0?s0.getBoundingClientRect().top:0;G.f=d.v;render();pillTo(old=='val'?0:100,d.v=='val'?0:100);
+const c=document.querySelector('.seg.sl + .card'),s1=document.querySelector(q),ez='cubic-bezier(.22,1,.36,1)';if(c&&c.animate)c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,easing:ez});if(s1&&s1.animate&&s0){const dy=y0-s1.getBoundingClientRect().top;if(dy)s1.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:450,easing:ez})}return}
 else if(a=='buy'){const v=num(G.a);if(!(v>0)){toast('Inserisci un importo');return}S.ev.push({id:Date.now(),t:'buy',d:G.d,a:v,nl:G.nl?1:0});save();G.a='';toast('Acquisto aggiunto')}
 else if(a=='val'){const v=num(G.v);if(isNaN(v)||v<0){toast('Controlla il valore');return}S.ev.push({id:Date.now(),t:'val',d:G.vd,v});save();G.v='';toast('Valore aggiornato')}
 else if(a=='edel'){S.ev=S.ev.filter(x=>x.id!=d.id);save()}
